@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EventPro - Event Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6fb; }
+        .navbar, .hero { background: linear-gradient(120deg, #1e1b4b, #4338ca); }
+        .card { border: 0; border-radius: 1rem; box-shadow: 0 4px 18px rgba(30, 27, 75, .08); }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">EventPro</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            {% set links = [('index', 'Home'), ('about', 'About')] %}
+            {% if user %}
+                {% set links = links + [('dashboard', 'Dashboard'), ('view_events', 'Events'),
+                                        ('view_budgets', 'Budgets')] %}
+                {% if user.role == 'guest' %}
+                    {% set links = links + [('add_event', 'Add Event'), ('add_budget', 'Add Budget')] %}
+                {% else %}
+                    {% set links = links + [('cost_management', 'Costs')] %}
+                {% endif %}
+                {% set links = links + [('chatbot', 'Chatbot'), ('profile', 'Profile')] %}
+            {% else %}
+                {% set links = links + [('register', 'Register'), ('guest_login', 'Guest Login'),
+                                        ('manager_login', 'Manager Login')] %}
+            {% endif %}
+            <ul class="navbar-nav ms-auto">
+                {% for endpoint, label in links %}
+                <li class="nav-item">
+                    <a class="nav-link {{ 'active' if request.endpoint == endpoint }}"
+                       href="{{ url_for(endpoint) }}">{{ label }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% if user %}
+            <form method="POST" action="{{ url_for('logout') }}" class="ms-lg-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="btn btn-sm btn-outline-light">Logout</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}
+    <div class="hero text-white text-center rounded-4 p-5 mb-4">
+        <h1 class="display-5 fw-bold">Plan events with confidence</h1>
+        <p class="lead">Create events, set budgets and approve final costs in one place.</p>
+        {% if user %}
+            <a class="btn btn-light" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+        {% else %}
+            <a class="btn btn-light" href="{{ url_for('register') }}">Get Started</a>
+        {% endif %}
+    </div>
+    <div class="row g-3">
+        {% for title, text in [('1. Request', 'Guests create an event and share their budget.'),
+                               ('2. Quote', 'Managers price each item and send the final cost.'),
+                               ('3. Approve', 'Guests approve or reject the quote.')] %}
+        <div class="col-md-4">
+            <div class="card h-100"><div class="card-body">
+                <h2 class="h5">{{ title }}</h2><p class="mb-0">{{ text }}</p>
+            </div></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endblock %}
+
+    {% if pages is defined and pages > 1 %}
+    <nav class="mt-3">
+        <ul class="pagination justify-content-center">
+            {% for n in range(1, pages + 1) %}
+            <li class="page-item {{ 'active' if n == page }}">
+                <a class="page-link" href="{{ url_for(request.endpoint, page=n, q=q, status=status,
+                                              type=kind, fit=fit|default('')) }}">{{ n }}</a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+</main>
+
+<footer class="text-center text-muted py-3">EventPro Event Management</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

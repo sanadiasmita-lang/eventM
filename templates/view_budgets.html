@@ -1,0 +1,46 @@
+{% extends "index.html" %}
+{% block content %}
+<h1 class="h4">Budgets</h1>
+<form class="row g-2 mb-3">
+    <div class="col-md-7">
+        <input class="form-control" name="q" value="{{ q }}" placeholder="Search title, venue or guest">
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" name="fit">
+            <option value="">All budgets</option>
+            <option value="within" {{ 'selected' if fit == 'within' }}>Within budget</option>
+            <option value="over" {{ 'selected' if fit == 'over' }}>Over budget</option>
+        </select>
+    </div>
+    <div class="col-md-1"><button class="btn btn-primary w-100">Go</button></div>
+</form>
+<div class="card table-responsive">
+    <table class="table align-middle mb-0">
+        <thead><tr><th>Event</th><th>Guest</th><th>Budget</th><th>Cost</th>
+            <th>Balance</th><th>Note</th><th></th></tr></thead>
+        <tbody>
+        {% for e in events %}
+            <tr>
+                <td>{{ e.title }}</td><td>{{ e.guest }}</td>
+                <td>{{ e.budget|money }}</td><td>{{ e.total|money }}</td>
+                <td class="{{ 'text-danger' if e.total and e.total > e.budget else 'text-success' }}">
+                    {{ (e.budget - e.total if e.total is not none else none)|money }}</td>
+                <td>{{ e.note }}</td>
+                <td class="text-nowrap">
+                    {% if user.role == 'guest' %}
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('add_budget', event_id=e.id) }}">Edit</a>
+                    <form class="d-inline" method="POST" action="{{ url_for('delete_budget', event_id=e.id) }}"
+                          onsubmit="return confirm('Delete this budget?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-center">No budgets found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

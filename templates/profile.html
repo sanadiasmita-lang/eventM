@@ -1,0 +1,18 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 500px"><div class="card-body p-4">
+    <h1 class="h4 mb-3">My Profile ({{ user.role|title }})</h1>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="form-label">Full Name</label>
+        <input class="form-control mb-3" name="name" value="{{ user.name }}" required>
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control mb-3" name="email" value="{{ user.email }}" required>
+        <label class="form-label">Phone</label>
+        <input type="tel" class="form-control mb-3" name="phone" value="{{ user.phone or '' }}">
+        <label class="form-label">New Password (leave blank to keep current)</label>
+        <input type="password" class="form-control mb-3" name="password" minlength="8">
+        <button class="btn btn-primary w-100">Update Profile</button>
+    </form>
+</div></div>
+{% endblock %}

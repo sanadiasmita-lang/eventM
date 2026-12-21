@@ -1,0 +1,48 @@
+{% extends "index.html" %}
+{% block content %}
+<h1 class="h4">Welcome, {{ user.name }}</h1>
+<div class="row g-3 mb-3">
+    {% for label, value in [('Total Events', stats.events), ('Awaiting Approval', stats.quoted),
+                            ('Approved', stats.approved), ('Approved Value', stats.value|money)] %}
+    <div class="col-6 col-lg-3">
+        <div class="card"><div class="card-body">
+            <div class="text-muted">{{ label }}</div><div class="h4 mb-0">{{ value }}</div>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if stats.events %}
+<div class="row g-3">
+    {% for id, title, width in [('status', 'Events by Status', 4), ('type', 'Events by Type', 8),
+                                ('money', 'Budget vs Cost (latest 10)', 8), ('month', 'Events per Month', 4)] %}
+    <div class="col-lg-{{ width }}">
+        <div class="card h-100"><div class="card-body">
+            <h2 class="h6">{{ title }}</h2><canvas id="{{ id }}"></canvas>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">Charts will appear once events are added.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if stats.events %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const data = {{ charts|tojson }};
+    const draw = (id, type, labels, datasets) =>
+        new Chart(document.getElementById(id), { type, data: { labels, datasets } });
+
+    draw("status", "doughnut", data.status.labels, [{ data: data.status.values }]);
+    draw("type", "bar", data.type.labels, [{ label: "Events", data: data.type.values }]);
+    draw("month", "line", data.month.labels, [{ label: "Events", data: data.month.values }]);
+    draw("money", "bar", data.money.labels, [
+        { label: "Budget", data: data.money.budget },
+        { label: "Cost", data: data.money.total }
+    ]);
+</script>
+{% endif %}
+{% endblock %}

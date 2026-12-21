@@ -1,0 +1,37 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 750px"><div class="card-body p-4">
+    <h1 class="h4">Query Assistant</h1>
+    <form class="d-flex gap-2 mb-3">
+        <select class="form-select" name="question" required>
+            <option value="">Select a question</option>
+            {% for k, v in questions.items() %}
+            <option value="{{ k }}" {{ 'selected' if k == key }}>{{ v[0] }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary">Ask</button>
+    </form>
+
+    {% if asked %}
+    <div class="alert alert-primary">{{ asked }}</div>
+    {% if rows %}
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead><tr>{% for c in columns %}<th>{{ c.replace('_', ' ')|title }}</th>{% endfor %}</tr></thead>
+            <tbody>
+            {% for row in rows %}
+                <tr>
+                {% for c in columns %}
+                    <td>{{ row[c]|money if c in ['total', 'budget', 'excess', 'total_value'] else row[c] }}</td>
+                {% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>No matching records found.</p>
+    {% endif %}
+    {% endif %}
+</div></div>
+{% endblock %}

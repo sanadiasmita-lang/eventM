@@ -1,0 +1,30 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 650px"><div class="card-body p-4">
+    <h1 class="h4 mb-3">{{ 'Edit' if editing else 'Add' }} Event</h1>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="form-label">Title</label>
+        <input class="form-control mb-3" name="title" value="{{ form.get('title', '') }}" required>
+        <label class="form-label">Type</label>
+        <select class="form-select mb-3" name="type">
+            {% for t in EVENT_TYPES %}
+            <option {{ 'selected' if form.get('type') == t }}>{{ t }}</option>
+            {% endfor %}
+        </select>
+        <label class="form-label">Date</label>
+        <input type="date" class="form-control mb-3" name="event_date" min="{{ today }}"
+               value="{{ form.get('event_date', '') }}" required>
+        <label class="form-label">Venue</label>
+        <input class="form-control mb-3" name="venue" value="{{ form.get('venue', '') }}" required>
+        <label class="form-label">Attendees</label>
+        <input type="number" class="form-control mb-3" name="attendees" min="1"
+               value="{{ form.get('attendees', '') }}" required>
+        <label class="form-label">Description</label>
+        <textarea class="form-control mb-3" name="description">{{ form.get('description') or '' }}</textarea>
+        {% if editing %}<p class="text-warning-emphasis">Saving changes requires a new quote.</p>{% endif %}
+        <button class="btn btn-primary">Save Event</button>
+        <a class="btn btn-link" href="{{ url_for('view_events') }}">Cancel</a>
+    </form>
+</div></div>
+{% endblock %}
